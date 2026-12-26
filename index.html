@@ -888,151 +888,20 @@
 
   /* ---------- Contact ---------- */
   .ct-wrap { max-width: 1200px; margin: 0 auto; }
-  .ct-eyebrow {
-    margin-bottom: clamp(14px, 2.2vh, 22px);
-    font-size: clamp(.82rem, 1.1vw, .95rem);
-    font-weight: 800;
-    letter-spacing: .26em;
-    text-transform: uppercase;
-    color: var(--blue-hot);
-    text-shadow: 0 0 18px rgba(61,139,255,.45);
+  .ct-col { max-width: 760px; }
+  .ct-col h2 { white-space: nowrap; }
+  .ct-copy {
+    max-width: 58ch;
+    margin-bottom: clamp(32px, 5vh, 48px);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.75;
+    color: rgba(255,255,255,.68);
   }
-  .ct h2 {
-    font-family: "Archivo", "Inter", system-ui, sans-serif;
-    font-stretch: 125%;
-    font-weight: 800;
-    font-size: clamp(2.1rem, 7.2vw, 6.1rem);
-    line-height: .98;
-    letter-spacing: -.02em;
-    text-transform: uppercase;
-    margin-bottom: clamp(44px, 7vh, 76px);
-  }
-  .ct-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-    gap: clamp(48px, 7vw, 110px);
-    align-items: start;
-  }
-
-  .ct-form {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(30px, 4.6vh, 44px) clamp(24px, 3.5vw, 40px);
-  }
-  .fld { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .fld.full, .ct-help, .ct-actions { grid-column: 1 / -1; }
-  .ct-lbl {
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,.86);
-  }
-  .ctl { position: relative; }
-  .ctl input,
-  .ctl textarea {
-    display: block;
-    width: 100%;
-    padding: 4px 0 14px;
-    border: 0;
-    border-bottom: 1px solid rgba(255,255,255,.16);
-    border-radius: 0;
-    background: transparent;
-    color: #fff;
-    font: 400 clamp(1.05rem, 1.5vw, 1.25rem)/1.5 "Inter", system-ui, sans-serif;
-    caret-color: var(--blue-hot);
-    transition: border-color .25s ease;
-  }
-  .ctl textarea { min-height: 140px; resize: vertical; }
-  .ctl input::placeholder,
-  .ctl textarea::placeholder { color: rgba(255,255,255,.4); }
-  .ctl input:hover,
-  .ctl textarea:hover { border-bottom-color: rgba(255,255,255,.3); }
-  .ctl input:focus,
-  .ctl textarea:focus { outline: none; }
-  .ctl input:-webkit-autofill {
-    -webkit-text-fill-color: #fff;
-    caret-color: #fff;
-    transition: background-color 600000s 0s, color 600000s 0s;
-  }
-  .ln {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1.5px;
-    background: linear-gradient(90deg, #3d8bff, #8b5cf6);
-    box-shadow: 0 0 12px rgba(61,139,255,.6), 0 0 18px rgba(109,40,217,.35);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .55s var(--ease), background .25s ease;
-    pointer-events: none;
-  }
-  .ctl:focus-within .ln { transform: scaleX(1); }
-  .fld.bad .ln { transform: scaleX(1); background: #ff6b81; box-shadow: 0 0 10px rgba(255,107,129,.45); }
-  .ct-err { font-size: 12.5px; letter-spacing: .02em; color: #ff8fa0; }
-  .ct-err:empty { display: none; }
-
-  .ct-help { min-width: 0; border: 0; }
-  .ct-help legend { padding: 0; margin-bottom: 16px; }
-  .pills { display: flex; flex-wrap: wrap; gap: 12px; }
-  .pill { position: relative; display: inline-flex; cursor: pointer; }
-  .pill input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-  .pill span {
-    display: inline-flex;
-    align-items: center;
-    height: 46px;
-    padding: 0 20px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.16);
-    background: rgba(255,255,255,.02);
-    font-size: clamp(.92rem, 1.2vw, 1rem);
-    color: rgba(255,255,255,.86);
-    white-space: nowrap;
-    -webkit-user-select: none;
-            user-select: none;
-    transition: color .25s ease, border-color .25s ease, box-shadow .3s ease, background-color .3s ease, transform .3s var(--ease);
-  }
-  .pill:hover span { color: #fff; border-color: rgba(255,255,255,.34); }
-  .pill:active span { transform: scale(.97); }
-  .pill input:checked + span {
-    color: #a9c6ff;
-    border-color: transparent;
-    background:
-      linear-gradient(90deg, #070b1f, #0d0720) padding-box,
-      linear-gradient(90deg, #3d8bff, #8b5cf6) border-box;
-    box-shadow: 0 0 18px rgba(61,139,255,.32), 0 0 34px rgba(109,40,217,.24), inset 0 0 14px rgba(61,139,255,.12);
-  }
-  .pill input:focus-visible + span { outline: 2px solid var(--blue-hot); outline-offset: 3px; }
-
-  .ct-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 4px; }
-  .btn.ct-send {
-    height: 54px;
-    padding: 0 30px;
-    border: 1px solid rgba(143,182,255,.4);
-    font-family: inherit;
-    font-size: 15px;
-    color: #fff;
-    cursor: pointer;
-    background: linear-gradient(90deg, #1f6bff, #6d28d9);
-    box-shadow: 0 0 26px rgba(61,139,255,.4), 0 0 44px rgba(109,40,217,.26), inset 0 1px 0 rgba(255,255,255,.2);
-  }
-  .btn.ct-send:hover { box-shadow: 0 0 34px rgba(61,139,255,.6), 0 0 60px rgba(109,40,217,.4), inset 0 1px 0 rgba(255,255,255,.25); }
-  .ct-send svg { transition: transform .35s var(--ease); }
-  .ct-send:hover svg { transform: translate(3px, -3px); }
-  .ct-status { display: flex; align-items: center; gap: 9px; font-size: .95rem; line-height: 1.5; color: #a9c6ff; }
-  .ct-status svg { width: 18px; height: 18px; flex: none; }
-  .ct-status .i-err, .ct-status.err .i-ok, .ct-status:not(.show) svg { display: none; }
-  .ct-status.err { color: #ff8fa0; }
-  .ct-status.err .i-err { display: block; }
-  .ct-status.show { animation: rise .5s var(--ease) both; }
-
-  .dc { display: flex; flex-direction: column; gap: 18px; }
-  .dc-sub { margin-top: -4px; font-size: .98rem; line-height: 1.65; color: rgba(255,255,255,.58); }
   .dc-card {
     display: flex;
     align-items: center;
     gap: 14px;
+    max-width: 460px;
     padding: 14px;
     border-radius: 16px;
     border: 1px solid rgba(255,255,255,.1);
@@ -1040,7 +909,7 @@
     transition: border-color .3s ease, box-shadow .3s ease;
   }
   .dc-card:hover,
-  .dc-card:focus-within { border-color: rgba(61,139,255,.45); box-shadow: 0 0 26px rgba(61,139,255,.18), 0 0 46px rgba(109,40,217,.14); }
+  .dc-card:focus-within { border-color: rgba(255,255,255,.22); box-shadow: 0 0 26px rgba(255,255,255,.05); }
   .dc-ic {
     flex: none;
     display: grid;
@@ -1048,10 +917,13 @@
     width: 44px;
     height: 44px;
     border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.04);
     color: #fff;
-    background: linear-gradient(135deg, #1f6bff, #6d28d9);
-    box-shadow: 0 0 18px rgba(61,139,255,.4);
+    transition: color .25s ease, border-color .25s ease;
   }
+  .dc-card:hover .dc-ic,
+  .dc-card:focus-within .dc-ic { color: #EA4335; border-color: rgba(234,67,53,.45); }
   .dc-ic svg { width: 20px; height: 20px; }
   .dc-txt { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
   .dc-k { font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.5); }
@@ -1062,9 +934,7 @@
     text-decoration: none;
     text-overflow: ellipsis;
     white-space: nowrap;
-    transition: color .25s ease;
   }
-  .dc-mail:hover { color: #cfe0ff; }
   .dc-mail:focus-visible { outline: 2px solid var(--blue-hot); outline-offset: 2px; border-radius: 4px; }
   .dc-copy {
     flex: none;
@@ -1083,11 +953,10 @@
   .dc-copy:hover { color: #fff; background: rgba(255,255,255,.08); }
   .dc-copy:focus-visible { outline: 2px solid var(--blue-hot); outline-offset: 1px; }
   .dc-copy svg { grid-area: 1 / 1; width: 17px; height: 17px; transition: opacity .2s ease, transform .35s var(--ease); }
-  .dc-copy .i-ok { opacity: 0; transform: scale(.5); color: #8fb6ff; }
+  .dc-copy .i-ok { opacity: 0; transform: scale(.5); color: #fff; }
   .dc-copy.done .i-copy { opacity: 0; transform: scale(.5); }
   .dc-copy.done .i-ok { opacity: 1; transform: none; }
-  .dc-k + .dc-soc { margin-top: -8px; }
-  .dc-soc { display: flex; gap: 12px; list-style: none; }
+  .dc-soc { display: flex; gap: 12px; margin-top: 20px; list-style: none; }
   .dc-soc a {
     display: grid;
     place-items: center;
@@ -1096,20 +965,12 @@
     border-radius: 12px;
     border: 1px solid rgba(255,255,255,.14);
     background: rgba(255,255,255,.03);
-    color: rgba(255,255,255,.82);
-    transition: color .25s ease, box-shadow .3s ease, transform .3s var(--ease);
-  }
-  .dc-soc a:hover,
-  .dc-soc a:focus-visible {
     color: #fff;
-    border-color: transparent;
-    background:
-      linear-gradient(#0a0a18, #0a0a18) padding-box,
-      linear-gradient(135deg, #3d8bff, #8b5cf6) border-box;
-    box-shadow: 0 0 20px rgba(61,139,255,.4), 0 0 34px rgba(109,40,217,.28);
-    transform: translateY(-2px);
-    outline: none;
+    transition: color .25s ease, border-color .25s ease, transform .3s var(--ease);
   }
+  .dc-soc a:hover, .dc-soc a:focus-visible { transform: translateY(-2px); border-color: rgba(255,255,255,.3); outline: none; }
+  .dc-soc a.li:hover, .dc-soc a.li:focus-visible { color: #0A66C2; border-color: rgba(10,102,194,.6); }
+  .dc-soc a.gh:hover, .dc-soc a.gh:focus-visible { color: #fff; }
   .dc-soc svg { width: 20px; height: 20px; }
 
   .toast {
@@ -1143,17 +1004,6 @@
 
   .ct-rv { transition: opacity .9s ease var(--d, 0s), transform 1s var(--ease) var(--d, 0s); }
   .ct.armed:not(.is-in) .ct-rv { opacity: 0; transform: translateY(26px); }
-
-  @media (max-width: 900px) {
-    .ct-grid { grid-template-columns: 1fr; }
-    .dc { max-width: 460px; }
-  }
-  @media (max-width: 560px) {
-    .ct-form { grid-template-columns: 1fr; }
-    .pills { gap: 10px; }
-    .pill span { height: 42px; padding: 0 16px; }
-    .btn.ct-send { width: 100%; justify-content: center; }
-  }
 
   /* ---------- Motion ---------- */
   @keyframes barIn {
@@ -1592,87 +1442,24 @@
 
   <section id="contact" class="about ct" aria-labelledby="ct-title">
     <div class="ct-wrap">
-      <header class="ct-head ct-rv">
-        <p class="ct-eyebrow">Let's Collab</p>
-        <h2 id="ct-title">Ready to build?</h2>
-      </header>
-      <div class="ct-grid">
-        <form class="ct-form ct-rv" id="ct-form" style="--d:.12s" novalidate>
-          <div class="fld">
-            <label class="ct-lbl" for="ct-name">Name <span aria-hidden="true">*</span></label>
-            <div class="ctl">
-              <input id="ct-name" name="name" type="text" placeholder="John Doe" autocomplete="name" maxlength="80" required aria-describedby="ct-name-err">
-              <span class="ln" aria-hidden="true"></span>
-            </div>
-            <small class="ct-err" id="ct-name-err"></small>
+      <div class="ct-col">
+        <h2 id="ct-title" class="ct-rv">Let's Connect.</h2>
+        <p class="ct-copy ct-rv" style="--d:.12s">Ready to build something exciting? If you need any advice, have questions, or want to discuss an idea, feel free to reach out. I'm always open to exploring new ideas, so don't hesitate to drop me a message!</p>
+        <div class="dc-card ct-rv" style="--d:.24s">
+          <span class="dc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+          <div class="dc-txt">
+            <span class="dc-k">Email</span>
+            <a class="dc-mail" id="dc-mail" href="mailto:m.tariq.cv@gmail.com">m.tariq.cv@gmail.com</a>
           </div>
-          <div class="fld">
-            <label class="ct-lbl" for="ct-email">Email <span aria-hidden="true">*</span></label>
-            <div class="ctl">
-              <input id="ct-email" name="email" type="email" placeholder="john@example.com" autocomplete="email" inputmode="email" maxlength="120" required aria-describedby="ct-email-err">
-              <span class="ln" aria-hidden="true"></span>
-            </div>
-            <small class="ct-err" id="ct-email-err"></small>
-          </div>
-          <div class="fld full">
-            <label class="ct-lbl" for="ct-company">Company / Organization</label>
-            <div class="ctl">
-              <input id="ct-company" name="company" type="text" placeholder="Your Brand" autocomplete="organization" maxlength="100">
-              <span class="ln" aria-hidden="true"></span>
-            </div>
-          </div>
-          <fieldset class="ct-help">
-            <legend class="ct-lbl">I need help with...</legend>
-            <div class="pills">
-              <label class="pill"><input type="checkbox" name="help" value="Web Development" checked><span>Web Development</span></label>
-              <label class="pill"><input type="checkbox" name="help" value="UI/UX Design"><span>UI/UX Design</span></label>
-              <label class="pill"><input type="checkbox" name="help" value="Frontend UI"><span>Frontend UI</span></label>
-              <label class="pill"><input type="checkbox" name="help" value="AI / ML Integration"><span>AI / ML Integration</span></label>
-              <label class="pill"><input type="checkbox" name="help" value="Hackathon Build"><span>Hackathon Build</span></label>
-              <label class="pill"><input type="checkbox" name="help" value="Other"><span>Other</span></label>
-            </div>
-          </fieldset>
-          <div class="fld full">
-            <label class="ct-lbl" for="ct-brief">Brief <span aria-hidden="true">*</span></label>
-            <div class="ctl">
-              <textarea id="ct-brief" name="brief" rows="4" placeholder="Tell me about your project, timeline, and goals..." maxlength="2000" required aria-describedby="ct-brief-err"></textarea>
-              <span class="ln" aria-hidden="true"></span>
-            </div>
-            <small class="ct-err" id="ct-brief-err"></small>
-          </div>
-          <div class="ct-actions">
-            <button class="btn ct-send" type="submit">
-              Send brief
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
-            </button>
-            <p class="ct-status" id="ct-status" role="status" aria-live="polite">
-              <svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>
-              <svg class="i-err" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4.5M12 16h.01"/></svg>
-              <span></span>
-            </p>
-          </div>
-        </form>
-
-        <aside class="dc ct-rv" style="--d:.24s" aria-labelledby="dc-title">
-          <h3 class="ct-lbl" id="dc-title">Direct connect</h3>
-          <p class="dc-sub">Rather skip the form? Email me directly or find me on GitHub and LinkedIn.</p>
-          <div class="dc-card">
-            <span class="dc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
-            <div class="dc-txt">
-              <span class="dc-k">Email</span>
-              <a class="dc-mail" id="dc-mail" href="mailto:m.tariq.cv@gmail.com">m.tariq.cv@gmail.com</a>
-            </div>
-            <button class="dc-copy" id="dc-copy" type="button" aria-label="Copy email address" title="Copy email">
-              <svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-            </button>
-          </div>
-          <p class="dc-k">Connect</p>
-          <ul class="dc-soc">
-            <li><a href="https://github.com/mariiii-03" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a></li>
-            <li><a href="https://www.linkedin.com/in/maria-tariq-0a5335399" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li>
-          </ul>
-        </aside>
+          <button class="dc-copy" id="dc-copy" type="button" aria-label="Copy email address" title="Copy email">
+            <svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+        </div>
+        <ul class="dc-soc ct-rv" style="--d:.36s">
+          <li><a class="li" href="https://www.linkedin.com/in/maria-tariq-0a5335399" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a></li>
+          <li><a class="gh" href="https://github.com/mariiii-03" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a></li>
+        </ul>
       </div>
     </div>
     <div class="toast" id="ct-toast" role="status" aria-live="polite">
@@ -2390,23 +2177,11 @@
     (() => {
       const EMAIL = 'm.tariq.cv@gmail.com';
       const sec = document.getElementById('contact');
-      const form = document.getElementById('ct-form');
-      const status = document.getElementById('ct-status');
-      const statusTxt = status.querySelector('span');
       const toast = document.getElementById('ct-toast');
       const toastTxt = toast.querySelector('span');
       const copyBtn = document.getElementById('dc-copy');
       const mailLink = document.getElementById('dc-mail');
-      const field = n => form.elements.namedItem(n);
-      const required = ['name', 'email', 'brief'].map(field);
-      const MSG = {
-        name: 'Please add your name.',
-        email: 'Please enter a valid email address.',
-        brief: 'Tell me a little about the project.'
-      };
-      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-      let tried = false, toastT, copyT;
-
+      let toastT, copyT;
       const copyText = async text => {
         try {
           await navigator.clipboard.writeText(text);
@@ -2426,7 +2201,6 @@
           return ok;
         }
       };
-
       const showToast = (msg, warn) => {
         toastTxt.textContent = msg;
         toast.classList.toggle('warn', !!warn);
@@ -2437,62 +2211,6 @@
           toastT = setTimeout(() => { toastTxt.textContent = ''; }, 450);
         }, 2400);
       };
-
-      const say = (msg, err) => {
-        status.classList.remove('show');
-        status.classList.toggle('err', !!err);
-        statusTxt.textContent = msg;
-        void status.offsetWidth;
-        status.classList.toggle('show', !!msg);
-      };
-
-      const check = el => {
-        const v = el.value.trim();
-        const ok = el.name === 'email' ? EMAIL_RE.test(v) : v.length > 0;
-        el.closest('.fld').classList.toggle('bad', !ok);
-        el.setAttribute('aria-invalid', String(!ok));
-        document.getElementById(el.getAttribute('aria-describedby')).textContent = ok ? '' : MSG[el.name];
-        return ok;
-      };
-
-      form.addEventListener('input', e => {
-        if (!tried || !required.includes(e.target)) return;
-        check(e.target);
-        if (status.classList.contains('err') && required.every(el => !el.closest('.fld').classList.contains('bad'))) say('');
-      });
-
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        tried = true;
-        const bad = required.filter(el => !check(el));
-        if (bad.length) {
-          say('Please fill in the required fields.', true);
-          bad[0].focus();
-          return;
-        }
-        const val = n => field(n).value.trim();
-        const name = val('name'), email = val('email'), company = val('company'), brief = val('brief');
-        const help = [...form.querySelectorAll('input[name="help"]:checked')].map(i => i.value);
-        const subject = `Project inquiry from ${name}${company ? ` (${company})` : ''}`;
-        const body = [
-          'Hi Maria,',
-          '',
-          brief,
-          '',
-          '---',
-          `Name: ${name}`,
-          `Email: ${email}`,
-          `Company / Organization: ${company || '-'}`,
-          `I need help with: ${help.join(', ') || 'Not specified'}`
-        ].join('\n').replace(/\r?\n/g, '\r\n');
-        const href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        const copied = copyText(`To: ${EMAIL}\nSubject: ${subject}\n\n${body.replace(/\r\n/g, '\n')}`);
-        location.href = href;
-        copied.then(ok => say(ok
-          ? 'Draft opened in your email app. A copy is on your clipboard too.'
-          : `Draft opened in your email app. If nothing opened, email ${EMAIL} directly.`));
-      });
-
       copyBtn.addEventListener('click', async () => {
         const ok = await copyText(EMAIL);
         if (ok) {
