@@ -463,7 +463,6 @@
   .pb-gh svg { width: 54px; height: 54px; fill: #fff; filter: drop-shadow(0 0 18px rgba(61,139,255,.6)); }
   .pb-gh b { font-size: 18px; font-weight: 700; }
   .pb-gh span { font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .18em; color: rgba(255,255,255,.55); }
-  .pb-cap { position: absolute; right: 2px; bottom: calc(100% + 8px); padding: 2px 9px; border-radius: 99px; font: 500 9px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: rgba(207,224,255,.6); border: 1px solid rgba(130,170,255,.2); }
   .pb-beam { position: absolute; left: 10%; right: 10%; top: 100%; height: clamp(18px, 3vh, 40px); pointer-events: none; background: linear-gradient(180deg, rgba(79,140,255,.2), rgba(109,40,217,.06) 60%, transparent); clip-path: polygon(0 0, 100% 0, 64% 100%, 36% 100%); filter: blur(2px); }
   .pb-ctrl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; align-items: center; gap: 22px; opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
   .pb-stage.open .pb-ctrl { opacity: 1; transform: none; transition-delay: 1.2s; pointer-events: auto; }
@@ -494,7 +493,6 @@
     .pb-ground { transform: translate(-50%, calc(var(--cy) + var(--bw) * .2)) scale(.5, .24); }
     .pb-stage.open .pb-book { transform: translate3d(0, 0, 0) scale(1) rotateX(36deg); }
     .pb-in { padding: 6% 8% 7%; }
-    .pb-cap { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .pb-scene, .pb-book, .pb-cover, .pb-holo, .pb-ground, .pb-ctrl, .pb-pg.l { transition-duration: .01s !important; transition-delay: 0s !important; }
@@ -1253,7 +1251,7 @@
     <h1 class="title"><span>Maria</span></h1>
 
     <section class="bottom">
-      <h2 class="hero-role">Frontend Developer</h2>
+      <h2 class="hero-role">UI/UX Engineer</h2>
       <p class="hero-bio">I build design that captures the attention and work that delivers the performance. My interest ranges from Hackathons to building projects for real problems.</p>
       <ul class="hero-icons">
         <li><a class="ic-gh" href="https://github.com/mariiii-03" target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-tip="GitHub">
@@ -1338,7 +1336,6 @@
         <div class="pb-holo" aria-hidden="true">
           <div class="pb-float">
             <div class="pb-glass"></div>
-            <span class="pb-cap" id="pb-cap"></span>
             <div class="pb-beam"></div>
           </div>
         </div>
@@ -1670,7 +1667,7 @@
       const stage = document.getElementById('pb-stage'), sec = document.getElementById('projects');
       const L = document.getElementById('pb-l'), R = document.getElementById('pb-r');
       const leaf = document.getElementById('pb-leaf'), cast = document.getElementById('pb-cast');
-      const cover = document.getElementById('pb-open'), cnt = document.getElementById('pb-cnt'), cap = document.getElementById('pb-cap'), glass = stage.querySelector('.pb-glass');
+      const cover = document.getElementById('pb-open'), cnt = document.getElementById('pb-cnt'), glass = stage.querySelector('.pb-glass');
       const prev = stage.querySelector('[data-dir="-1"]'), next = stage.querySelector('[data-dir="1"]');
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       let cur = 0, busy = false, open = false, inView = false;
@@ -1685,7 +1682,6 @@
         return d;
       });
       const setHolo = i => {
-        cap.textContent = `${pad(i + 1)} · ${P[i].more ? 'GitHub' : P[i].t}`;
         layers.forEach((l, k) => l.classList.toggle('on', k === i));
       };
       const setCount = i => { cnt.textContent = pad(i + 1); prev.disabled = i === 0; next.disabled = i === N - 1; stage.classList.toggle('at-start', i === 0); stage.classList.toggle('at-end', i === N - 1); };
