@@ -1383,5 +1383,427 @@
       }, { threshold: .25 }).observe(sec);
     })();
   </script>
+
+  <script>
+    (() => {
+      const KEY = 'maria-guestbook-v1', MAX = 10, RMAX = 7, TAU = Math.PI * 2;
+      const board = document.getElementById('gb-board');
+      const list = document.getElementById('gb-pins');
+      const countEl = document.getElementById('gb-n');
+      const addBtn = document.getElementById('gb-add');
+      const ov = document.getElementById('gb-cp');
+      const card = ov.querySelector('.cp');
+      const padEl = ov.querySelector('.cp-pad');
+      const cv = document.getElementById('gb-canvas');
+      const ctx = cv.getContext('2d');
+      const form = document.getElementById('gb-form');
+      const nameIn = document.getElementById('gb-name');
+      const snapBtn = document.getElementById('gb-snap');
+      const undoBtn = ov.querySelector('[data-act="undo"]');
+      const clearBtn = ov.querySelector('[data-act="clear"]');
+      const CW = cv.width, CH = cv.height;
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+      /* ---- strokes ---- */
+      const TOOLS = {
+        pen:    { w: 5,  a: 1,   cap: 'round', glow: 6 },
+        marker: { w: 15, a: .92, cap: 'round', glow: 10 },
+        hl:     { w: 34, a: .32, cap: 'butt',  glow: 0 }
+      };
+      const drawStroke = (c, s) => {
+        const t = TOOLS[s.tool] || TOOLS.pen, p = s.pts, n = p.length;
+        if (n < 2) return;
+        c.save();
+        c.globalAlpha = t.a;
+        c.strokeStyle = c.fillStyle = s.color;
+        c.lineWidth = t.w;
+        c.lineCap = t.cap;
+        c.lineJoin = 'round';
+        if (t.glow) { c.shadowColor = s.color; c.shadowBlur = t.glow; }
+        c.beginPath();
+        if (n === 2) {
+          if (t.cap === 'round') { c.arc(p[0], p[1], t.w / 2, 0, TAU); c.fill(); }
+          else c.fillRect(p[0] - t.w / 2, p[1] - t.w / 2, t.w, t.w);
+        } else {
+          c.moveTo(p[0], p[1]);
+          for (let i = 2; i < n - 2; i += 2) c.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+          c.lineTo(p[n - 2], p[n - 1]);
+          c.stroke();
+        }
+        c.restore();
+      };
+
+      /* ---- polaroid (flattened raster) ---- */
+      const fontsReady = () => Promise.race([
+        document.fonts ? document.fonts.load('600 32px Caveat') : Promise.resolve(),
+        new Promise(r => setTimeout(r, 3000))
+      ]).catch(() => {});
+      const fmtDate = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
+      const polaroid = (art, text, date) => {
+        const W = 300, H = 310, X = 14, Y = 14, PW = 272, PH = 204, TW = W - 36;
+        const c = mk(W, H), g = c.getContext('2d');
+        let gr = g.createLinearGradient(0, 0, 0, H);
+        gr.addColorStop(0, '#f7f6f2');
+        gr.addColorStop(1, '#e7e6e1');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, W, H);
+        gr = g.createRadialGradient(X + PW / 2, Y + PH * .45, 0, X + PW / 2, Y + PH * .45, PW * .62);
+        gr.addColorStop(0, '#141838');
+        gr.addColorStop(1, '#07070f');
+        g.fillStyle = gr;
+        g.fillRect(X, Y, PW, PH);
+        g.drawImage(art, X, Y, PW, PH);
+        g.strokeStyle = 'rgba(0,0,0,.18)';
+        g.lineWidth = 1;
+        g.strokeRect(X + .5, Y + .5, PW - 1, PH - 1);
+
+        g.textAlign = 'center';
+        g.fillStyle = '#1d1b2c';
+        let size = 34;
+        const setFont = () => { g.font = `600 ${size}px Caveat, "Segoe Print", cursive`; };
+        setFont();
+        while (g.measureText(text).width > TW && size > 20) { size--; setFont(); }
+        let t = text;
+        if (g.measureText(t).width > TW) {
+          while (t.length > 1 && g.measureText(t + '…').width > TW) t = t.slice(0, -1);
+          t += '…';
+        }
+        g.fillText(t, W / 2, 262);
+        g.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        g.fillStyle = '#8d8a9c';
+        if ('letterSpacing' in g) g.letterSpacing = '2px';
+        g.fillText(date, W / 2, 291);
+
+        const webp = c.toDataURL('image/webp', .8);
+        return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/png');
+      };
+
+      /* ---- storage ---- */
+      let data = [];
+      const SRC = /^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/;
+      const load = () => {
+        try {
+          const arr = JSON.parse(localStorage.getItem(KEY));
+          if (!Array.isArray(arr)) return null;
+          return arr
+            .filter(d => d && typeof d.src === 'string' && SRC.test(d.src) && isFinite(d.fx) && isFinite(d.fy) && isFinite(d.r))
+            .slice(-MAX)
+            .map((d, i) => ({
+              id: String(d.id || 'p' + i),
+              src: d.src,
+              n: String(d.n || '').slice(0, 40),
+              fx: clamp(+d.fx, 0, 1),
+              fy: clamp(+d.fy, 0, 1),
+              r: clamp(+d.r, -RMAX, RMAX)
+            }));
+        } catch { return null; }
+      };
+      const save = () => {
+        for (;;) {
+          try { localStorage.setItem(KEY, JSON.stringify(data)); return; }
+          catch (e) {
+            const quota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22);
+            if (!quota || data.length <= 1) return;
+            removePin(data.shift().id);
+            count();
+          }
+        }
+      };
+
+      /* ---- board ---- */
+      const els = new Map();
+      let metrics = { W: 0, H: 0, p: 0 };
+      const measure = () => {
+        metrics = { W: board.clientWidth, H: board.clientHeight, p: parseFloat(getComputedStyle(board).paddingLeft) || 0 };
+      };
+      const place = (li, d) => {
+        const { W, H, p } = metrics;
+        const w = li.offsetWidth, h = li.offsetHeight;
+        const a = Math.abs(d.r) * Math.PI / 180, s = 1.05, lift = 6, m = 2;
+        const bw = (w * Math.cos(a) + h * Math.sin(a)) * s;
+        const bh = (w * Math.sin(a) + h * Math.cos(a)) * s;
+        const ox = (bw - w) / 2 + m, oy = (bh - h) / 2 + m;
+        const x0 = p + ox, x1 = W - p - w - ox;
+        const y0 = p + oy + lift, y1 = H - p - h - oy;
+        const x = x1 > x0 ? x0 + d.fx * (x1 - x0) : (W - w) / 2;
+        const y = y1 > y0 ? y0 + d.fy * (y1 - y0) : (H - h) / 2;
+        li.style.left = Math.round(clamp(x, 0, Math.max(0, W - w))) + 'px';
+        li.style.top = Math.round(clamp(y, 0, Math.max(0, H - h))) + 'px';
+      };
+      const layout = () => {
+        measure();
+        data.forEach(d => { const li = els.get(d.id); if (li) place(li, d); });
+      };
+      const count = () => { countEl.textContent = data.length; };
+      const makePin = (d, isNew) => {
+        const li = document.createElement('li');
+        li.className = 'pin' + (isNew ? ' is-new' : '');
+        li.style.setProperty('--r', d.r.toFixed(2) + 'deg');
+        const img = new Image();
+        img.alt = d.n ? `Note from ${d.n}` : 'Guestbook note';
+        img.draggable = false;
+        img.decoding = 'async';
+        img.src = d.src;
+        li.append(img);
+        if (isNew) li.addEventListener('animationend', () => li.classList.remove('is-new'), { once: true });
+        list.append(li);
+        els.set(d.id, li);
+        place(li, d);
+      };
+      const removePin = id => {
+        const li = els.get(id);
+        if (!li) return;
+        els.delete(id);
+        li.classList.remove('is-new');
+        li.classList.add('is-out');
+        setTimeout(() => li.remove(), 400);
+      };
+      const tilt = () => {
+        const r = (Math.random() * 2 - 1) * RMAX;
+        return +(Math.abs(r) < 1.5 ? Math.sign(r || 1) * 1.5 : r).toFixed(2);
+      };
+      const spot = () => {
+        const ar = metrics.W ? metrics.H / metrics.W : 1;
+        const keep = data.slice(data.length >= MAX ? 1 : 0);
+        const obst = keep.map(d => [d.fx, d.fy]).concat([[0, 0], [.5, 1]]);
+        let best = [Math.random(), Math.random()], bestD = -1;
+        for (let i = 0; i < 40; i++) {
+          const c = [Math.random(), Math.random()];
+          let dmin = Infinity;
+          for (const [x, y] of obst) dmin = Math.min(dmin, Math.hypot(c[0] - x, (c[1] - y) * ar));
+          if (dmin > bestD) { bestD = dmin; best = c; }
+        }
+        return best.map(v => +v.toFixed(4));
+      };
+      const addNote = d => {
+        data.push(d);
+        makePin(d, true);
+        while (data.length > MAX) removePin(data.shift().id);
+        save();
+        count();
+      };
+      new ResizeObserver(layout).observe(board);
+
+      /* ---- sample cards ---- */
+      const S = (tool, color, pts) => ({ tool, color, pts });
+      const arc = (cx, cy, rx, ry, a0, a1, n = 40) => {
+        const p = [];
+        for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; p.push(cx + Math.cos(t) * rx, cy + Math.sin(t) * ry); }
+        return p;
+      };
+      const poly = pts => {
+        const p = [];
+        for (let i = 0; i < pts.length - 2; i += 2) {
+          const n = Math.max(1, Math.ceil(Math.hypot(pts[i + 2] - pts[i], pts[i + 3] - pts[i + 1]) / 10));
+          for (let k = 0; k < n; k++) p.push(pts[i] + (pts[i + 2] - pts[i]) * k / n, pts[i + 1] + (pts[i + 3] - pts[i + 1]) * k / n);
+        }
+        p.push(pts[pts.length - 2], pts[pts.length - 1]);
+        return p;
+      };
+      const wave = (x0, x1, y, amp, f) => {
+        const p = [];
+        for (let x = x0; x <= x1; x += 8) p.push(x, y + Math.sin((x - x0) / (x1 - x0) * TAU * f) * amp);
+        return p;
+      };
+      const starPts = () => {
+        const p = [];
+        for (let i = 0; i <= 10; i++) { const t = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 85 : 200; p.push(400 + Math.cos(t) * rr, 300 + Math.sin(t) * rr); }
+        return poly(p);
+      };
+      const heartPts = () => {
+        const p = [];
+        for (let i = 0; i <= 90; i++) {
+          const t = i / 90 * TAU;
+          p.push(400 + 16 * Math.sin(t) ** 3 * 12, 285 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 12);
+        }
+        return p;
+      };
+      const rays = () => Array.from({ length: 8 }, (_, i) => {
+        const t = i * TAU / 8 + .2;
+        return S('pen', '#22d3ee', [560 + Math.cos(t) * 95, 185 + Math.sin(t) * 95, 560 + Math.cos(t) * 130, 185 + Math.sin(t) * 130]);
+      });
+      const SEEDS = [
+        { n: 'welcome in! - maria', fx: .05, fy: .38, r: -5.5, ago: 6, s: () => [
+          S('marker', '#22d3ee', arc(400, 290, 175, 165, -1.4, TAU - 1.25, 64)),
+          S('marker', '#ffffff', [345, 232, 346, 262]),
+          S('marker', '#ffffff', [455, 232, 456, 262]),
+          S('marker', '#ffffff', arc(400, 300, 95, 80, .2 * Math.PI, .8 * Math.PI, 24)),
+          S('hl', '#fda4af', [288, 318, 332, 318]),
+          S('hl', '#fda4af', [468, 318, 512, 318])
+        ] },
+        { n: 'hi from lahore', fx: .36, fy: .05, r: 3.5, ago: 4, s: () => [
+          S('hl', '#3d8bff', wave(170, 630, 480, 18, 1.2)),
+          S('marker', '#8b5cf6', starPts()),
+          S('pen', '#ffffff', [150, 120, 150, 170]),
+          S('pen', '#ffffff', [125, 145, 175, 145]),
+          S('pen', '#ffffff', [650, 430, 650, 470]),
+          S('pen', '#ffffff', [630, 450, 670, 450]),
+          S('pen', '#22d3ee', arc(660, 140, 14, 14, 0, TAU, 20))
+        ] },
+        { n: 'cute site!!', fx: .64, fy: .6, r: -2.5, ago: 2, s: () => [
+          S('hl', '#fda4af', poly([310, 220, 490, 220, 330, 290, 470, 290, 370, 360, 430, 360])),
+          S('marker', '#fda4af', heartPts()),
+          S('pen', '#3d8bff', [150, 150, 190, 190]),
+          S('pen', '#3d8bff', [650, 150, 610, 190]),
+          S('pen', '#8b5cf6', [160, 470, 200, 440]),
+          S('pen', '#8b5cf6', [640, 470, 600, 440])
+        ] },
+        { n: 'was here :)', fx: .94, fy: .16, r: 6, ago: 1, s: () => [
+          S('marker', '#22d3ee', arc(560, 185, 70, 70, 0, TAU + .2, 40)),
+          ...rays(),
+          S('marker', '#3d8bff', wave(120, 680, 390, 26, 2.5)),
+          S('marker', '#8b5cf6', wave(120, 680, 460, 22, 2.5)),
+          S('pen', '#ffffff', wave(160, 640, 525, 12, 3))
+        ] }
+      ];
+      const seed = () => {
+        const c = mk(CW, CH), g = c.getContext('2d');
+        return SEEDS.map((s, i) => {
+          g.clearRect(0, 0, CW, CH);
+          s.s().forEach(st => drawStroke(g, st));
+          const dt = new Date();
+          dt.setDate(dt.getDate() - s.ago);
+          return { id: 'seed' + i, src: polaroid(c, s.n, fmtDate(dt)), n: s.n, fx: s.fx, fy: s.fy, r: s.r };
+        });
+      };
+
+      /* ---- composer ---- */
+      const base = mk(CW, CH), bctx = base.getContext('2d');
+      let strokes = [], cur = null, tool = 'pen', color = '#3d8bff', raf = 0, pid = null, rect = null, busy = false;
+
+      const paint = () => {
+        raf = 0;
+        ctx.clearRect(0, 0, CW, CH);
+        ctx.drawImage(base, 0, 0);
+        if (cur) drawStroke(ctx, cur);
+      };
+      const req = () => { if (!raf) raf = requestAnimationFrame(paint); };
+      const sync = () => {
+        const ink = strokes.length > 0;
+        padEl.classList.toggle('has-ink', ink || !!cur);
+        undoBtn.disabled = clearBtn.disabled = !ink;
+        snapBtn.disabled = busy || (!ink && !nameIn.value.trim());
+        if (document.activeElement && document.activeElement.disabled) card.focus({ preventScroll: true });
+      };
+      const rebuild = () => {
+        bctx.clearRect(0, 0, CW, CH);
+        strokes.forEach(s => drawStroke(bctx, s));
+        req();
+        sync();
+      };
+      const pt = e => [
+        Math.round((e.clientX - rect.left) * CW / rect.width * 10) / 10,
+        Math.round((e.clientY - rect.top) * CH / rect.height * 10) / 10
+      ];
+      const endStroke = () => {
+        if (!cur) return;
+        strokes.push(cur);
+        drawStroke(bctx, cur);
+        cur = null;
+        pid = null;
+        req();
+        sync();
+      };
+
+      cv.addEventListener('pointerdown', e => {
+        if (pid !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        e.preventDefault();
+        pid = e.pointerId;
+        cv.setPointerCapture(pid);
+        rect = cv.getBoundingClientRect();
+        cur = { tool, color, pts: pt(e) };
+        padEl.classList.add('has-ink');
+        req();
+      });
+      cv.addEventListener('pointermove', e => {
+        if (e.pointerId !== pid || !cur) return;
+        const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+        for (const ev of evs.length ? evs : [e]) {
+          const [x, y] = pt(ev), p = cur.pts;
+          if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) >= 1.5) p.push(x, y);
+        }
+        req();
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t =>
+        cv.addEventListener(t, e => { if (e.pointerId === pid) endStroke(); }));
+
+      const open = () => {
+        ov.classList.add('is-open');
+        addBtn.setAttribute('aria-expanded', 'true');
+        card.focus({ preventScroll: true });
+      };
+      const close = () => {
+        if (!ov.classList.contains('is-open')) return;
+        endStroke();
+        ov.classList.remove('is-open');
+        addBtn.setAttribute('aria-expanded', 'false');
+        addBtn.focus({ preventScroll: true });
+      };
+      addBtn.setAttribute('aria-expanded', 'false');
+      addBtn.addEventListener('click', open);
+
+      card.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.tool) {
+          tool = b.dataset.tool;
+          card.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        } else if (b.dataset.c) {
+          color = b.dataset.c;
+          card.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        } else if (b.dataset.act === 'undo') { strokes.pop(); rebuild(); }
+        else if (b.dataset.act === 'clear') { strokes = []; rebuild(); }
+        else if (b.dataset.act === 'close') close();
+      });
+
+      let downBg = false;
+      ov.addEventListener('pointerdown', e => { downBg = e.target === ov; });
+      ov.addEventListener('click', e => { if (downBg && e.target === ov) close(); downBg = false; });
+      ov.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();
+        if (e.key !== 'Tab') return;
+        const f = [...card.querySelectorAll('button:not(:disabled), input')];
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1], a = document.activeElement;
+        if (e.shiftKey && (a === first || a === card)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+      });
+
+      nameIn.addEventListener('input', sync);
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        endStroke();
+        if (busy || snapBtn.disabled) return;
+        busy = true;
+        sync();
+        await fontsReady();
+        const text = nameIn.value.trim().replace(/\s+/g, ' ').slice(0, 40) || 'anonymous';
+        const src = polaroid(base, text, fmtDate(new Date()));
+        measure();
+        const [fx, fy] = spot();
+        addNote({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), src, n: text, fx, fy, r: tilt() });
+        strokes = [];
+        nameIn.value = '';
+        busy = false;
+        rebuild();
+        close();
+      });
+
+      /* ---- init ---- */
+      (async () => {
+        let saved = load();
+        if (!saved || !saved.length) {
+          await fontsReady();
+          data = seed();
+          if (!document.fonts || document.fonts.check('600 32px Caveat')) save();
+        } else data = saved;
+        measure();
+        data.forEach(d => makePin(d, false));
+        count();
+      })();
+    })();
+  </script>
 </body>
 </html>
