@@ -1150,10 +1150,74 @@
     .bar a { padding: 5px 7px; font-size: 11.5px; }
     .btn { height: 44px; padding: 0 20px; }
   }
+
+  /* ---------- Preloader (curtain lift) ---------- */
+  #preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #000000;
+    transform: translateY(0);
+    transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1);
+    will-change: transform;
+  }
+  #preloader.lift { transform: translateY(-100%); pointer-events: none; }
+  #preloader.done { display: none; pointer-events: none; }
+  #preloader .pl-title {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 100%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    font-family: "Michroma", "Eurostile", "Microgramma", sans-serif;
+    font-weight: 400;
+    font-size: clamp(2rem, min(6vw, 9.5vh), 5.5rem);
+    line-height: 1;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #fff;
+    -webkit-text-stroke: .04em #fff;
+    white-space: nowrap;
+  }
+  #preloader .pl-title span {
+    display: inline-block;
+    padding-left: .2em;
+    transform: scale(1.18, .7);
+    filter: drop-shadow(0 0 22px rgba(31,107,255,.4));
+  }
+  @media (max-width: 640px) {
+    #preloader .pl-title { letter-spacing: .16em; font-size: clamp(1.7rem, 9vw, 3rem); }
+    #preloader .pl-title span { padding-left: .16em; }
+  }
+  @media (max-height: 620px) and (orientation: landscape) {
+    #preloader .pl-title { font-size: clamp(1.8rem, 10vh, 5rem); }
+  }
 </style>
 <link rel="stylesheet" href="hero.css">
 </head>
 <body>
+  <div id="preloader" aria-hidden="true"><div class="pl-title"><span>Maria</span></div></div>
+  <script>
+    (function () {
+      var pl = document.getElementById('preloader');
+      if (!pl) return;
+      var finished = false;
+      function finish() {
+        if (finished) return;
+        finished = true;
+        pl.classList.add('done');
+      }
+      setTimeout(function () {
+        pl.addEventListener('transitionend', function (e) {
+          if (e.target === pl && e.propertyName === 'transform') finish();
+        });
+        pl.classList.add('lift');
+        setTimeout(finish, 1500);
+      }, 350);
+    })();
+  </script>
   <header>
   <nav class="bar" aria-label="Primary">
     <ul>
