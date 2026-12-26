@@ -1230,6 +1230,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    width: max-content;
     max-width: calc(100% - 32px);
     padding: 12px 18px;
     border: 1px solid transparent;
@@ -1248,6 +1249,7 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .toast svg { width: 16px; height: 16px; flex: none; color: #8fb6ff; }
+  .toast.warn svg { display: none; }
 
   .ct-rv { transition: opacity .9s ease var(--d, 0s), transform 1s var(--ease) var(--d, 0s); }
   .ct.armed:not(.is-in) .ct-rv { opacity: 0; transform: translateY(26px); }
@@ -2168,6 +2170,141 @@
         data.forEach(d => makePin(d, false));
         count();
       })();
+    })();
+  </script>
+  <script>
+    (() => {
+      const EMAIL = 'm.tariq.cv@gmail.com';
+      const sec = document.getElementById('contact');
+      const form = document.getElementById('ct-form');
+      const status = document.getElementById('ct-status');
+      const statusTxt = status.querySelector('span');
+      const toast = document.getElementById('ct-toast');
+      const toastTxt = toast.querySelector('span');
+      const copyBtn = document.getElementById('dc-copy');
+      const mailLink = document.getElementById('dc-mail');
+      const field = n => form.elements.namedItem(n);
+      const required = ['name', 'email', 'brief'].map(field);
+      const MSG = {
+        name: 'Please add your name.',
+        email: 'Please enter a valid email address.',
+        brief: 'Tell me a little about the project.'
+      };
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      let tried = false, toastT, copyT;
+
+      const copyText = async text => {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          const prev = document.activeElement;
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch {}
+          ta.remove();
+          if (prev && prev.focus) prev.focus({ preventScroll: true });
+          return ok;
+        }
+      };
+
+      const showToast = (msg, warn) => {
+        toastTxt.textContent = msg;
+        toast.classList.toggle('warn', !!warn);
+        toast.classList.add('show');
+        clearTimeout(toastT);
+        toastT = setTimeout(() => {
+          toast.classList.remove('show');
+          toastT = setTimeout(() => { toastTxt.textContent = ''; }, 450);
+        }, 2400);
+      };
+
+      const say = (msg, err) => {
+        status.classList.remove('show');
+        status.classList.toggle('err', !!err);
+        statusTxt.textContent = msg;
+        void status.offsetWidth;
+        status.classList.toggle('show', !!msg);
+      };
+
+      const check = el => {
+        const v = el.value.trim();
+        const ok = el.name === 'email' ? EMAIL_RE.test(v) : v.length > 0;
+        el.closest('.fld').classList.toggle('bad', !ok);
+        el.setAttribute('aria-invalid', String(!ok));
+        document.getElementById(el.getAttribute('aria-describedby')).textContent = ok ? '' : MSG[el.name];
+        return ok;
+      };
+
+      form.addEventListener('input', e => {
+        if (!tried || !required.includes(e.target)) return;
+        check(e.target);
+        if (status.classList.contains('err') && required.every(el => !el.closest('.fld').classList.contains('bad'))) say('');
+      });
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        tried = true;
+        const bad = required.filter(el => !check(el));
+        if (bad.length) {
+          say('Please fill in the required fields.', true);
+          bad[0].focus();
+          return;
+        }
+        const val = n => field(n).value.trim();
+        const name = val('name'), email = val('email'), company = val('company'), brief = val('brief');
+        const help = [...form.querySelectorAll('input[name="help"]:checked')].map(i => i.value);
+        const subject = `Project inquiry from ${name}${company ? ` (${company})` : ''}`;
+        const body = [
+          'Hi Maria,',
+          '',
+          brief,
+          '',
+          '---',
+          `Name: ${name}`,
+          `Email: ${email}`,
+          `Company / Organization: ${company || '-'}`,
+          `I need help with: ${help.join(', ') || 'Not specified'}`
+        ].join('\n').replace(/\r?\n/g, '\r\n');
+        const href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        const copied = copyText(`To: ${EMAIL}\nSubject: ${subject}\n\n${body.replace(/\r\n/g, '\n')}`);
+        location.href = href;
+        copied.then(ok => say(ok
+          ? 'Draft opened in your email app. A copy is on your clipboard too.'
+          : `Draft opened in your email app. If nothing opened, email ${EMAIL} directly.`));
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        const ok = await copyText(EMAIL);
+        if (ok) {
+          copyBtn.classList.add('done');
+          clearTimeout(copyT);
+          copyT = setTimeout(() => copyBtn.classList.remove('done'), 2000);
+          showToast('Email copied to clipboard');
+        } else {
+          const range = document.createRange();
+          range.selectNodeContents(mailLink);
+          const sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          showToast(`Copy blocked. Address selected, press ${/Mac|iP(hone|ad)/.test(navigator.platform) ? '⌘' : 'Ctrl+'}C.`, true);
+        }
+      });
+
+      if ('IntersectionObserver' in window) {
+        sec.classList.add('armed');
+        const io = new IntersectionObserver(([en]) => {
+          if (!en.isIntersecting) return;
+          sec.classList.add('is-in');
+          io.disconnect();
+        }, { threshold: .08 });
+        io.observe(sec);
+      }
     })();
   </script>
 </body>
