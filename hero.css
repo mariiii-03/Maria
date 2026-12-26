@@ -1,0 +1,172 @@
+/* ==========================================================
+   #hero only
+   ========================================================== */
+
+#hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #000;
+}
+
+/* ---------- Grid ---------- */
+#hero .grid {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 55%, #000 40%, transparent 100%);
+          mask-image: radial-gradient(ellipse 90% 80% at 50% 55%, #000 40%, transparent 100%);
+}
+
+/* ---------- Bowl glow (SVG, geometry set by inline script) ---------- */
+#hero .glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: heroGlowIn var(--dur) var(--ease) both;
+}
+
+#hero .vignette {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, transparent 64%, rgba(0,0,0,.78) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 58%, rgba(0,0,0,.55) 100%);
+  pointer-events: none;
+}
+
+/* ---------- Wordmark ---------- */
+#hero .title {
+  position: absolute;
+  left: 50%;
+  top: 37%;
+  width: clamp(240px, min(46vw, 78vh), 720px);
+  margin: 0;
+  line-height: 0;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  animation: heroTitleIn 1.1s var(--ease) .15s both;
+}
+
+#hero .wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,.3)) drop-shadow(0 0 22px rgba(10,6,60,.6));
+}
+
+/* ---------- Bottom stack ---------- */
+#hero .bottom {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(48px, 9vh, 96px);
+  width: min(640px, calc(100% - 32px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 3;
+}
+
+#hero .hero-role {
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+  color: #fff;
+  animation: rise .8s var(--ease) .6s both;
+}
+
+#hero .hero-bio {
+  margin-top: clamp(10px, 1.6vh, 14px);
+  max-width: 600px;
+  font-size: clamp(.88rem, 1.1vw, .98rem);
+  line-height: 1.6;
+  color: rgba(255,255,255,.58);
+  text-wrap: balance;
+  animation: rise .8s var(--ease) .68s both;
+}
+
+#hero .hero-icons {
+  display: flex;
+  justify-content: center;
+  gap: clamp(18px, 2.4vw, 26px);
+  margin-top: clamp(20px, 3.4vh, 30px);
+  list-style: none;
+  animation: rise .8s var(--ease) .76s both;
+}
+
+#hero .hero-icons a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: #fff;
+  transition: color .2s ease, transform .2s var(--ease);
+}
+#hero .hero-icons svg { width: 24px; height: 24px; }
+#hero .hero-icons a:hover,
+#hero .hero-icons a:focus-visible { transform: translateY(-1px); }
+#hero .hero-icons a:focus-visible { outline: 2px solid var(--blue-hot); outline-offset: 2px; }
+#hero .hero-icons .ic-in:hover,
+#hero .hero-icons .ic-in:focus-visible { color: #0A66C2; }
+#hero .hero-icons .ic-mail:hover,
+#hero .hero-icons .ic-mail:focus-visible { color: #EA4335; }
+
+#hero .hero-icons a::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: #0d0d0f;
+  border: 1px solid rgba(255,255,255,.22);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -3px);
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+}
+#hero .hero-icons a:hover::after,
+#hero .hero-icons a:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Motion ---------- */
+@keyframes heroGlowIn {
+  from { opacity: 0; transform: scale(.94); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes heroTitleIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.94); filter: blur(6px); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1);   filter: blur(0); }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  #hero .title { top: 33%; width: 60vw; }
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+  #hero .title { width: min(46vw, 80vh); }
+}
