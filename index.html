@@ -340,7 +340,8 @@
     transform: translateZ(-10px);
     box-shadow: 0 0 0 1px rgba(120,140,255,.08), 0 0 40px rgba(61,90,255,.12);
   }
-  .pb-pg { position: absolute; top: 0; bottom: 0; width: 50%; }
+  /* isolation keeps page content out of .pb-book's 3D depth sort; without it Chromium drops clicks on .pb-live:hover */
+  .pb-pg { position: absolute; top: 0; bottom: 0; width: 50%; isolation: isolate; }
   .pb-pg.l {
     left: 0; border-radius: 6px 0 0 6px; opacity: 0; transition: opacity .35s ease .6s;
     box-shadow: -1px 1px 0 #1c1c2b, -2px 2px 0 #0c0c15, -3px 3px 0 #1c1c2b, -4px 4px 0 #0c0c15, -5px 5px 0 #1a1a28, -6px 6px 0 #0b0b13, -7px 7px 0 #191926, -8px 8px 0 #0b0b12, -9px 9px 0 #171724, -11px 11px 0 #0b0b12;
