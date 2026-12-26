@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
   "functions": {
-    "api/guestbook.mjs": { "maxDuration": 10 }
+    "api/guestbook.mjs": { "maxDuration": 10, "regions": ["bom1"] }
   }
 }
