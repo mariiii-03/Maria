@@ -250,14 +250,19 @@
 
 
   /* ---------- Experience ---------- */
-  .xp { min-height: auto; }
+  .xp {
+    min-height: calc(100vh + 48px);
+    min-height: calc(100lvh + 48px);
+    padding-top: clamp(140px, 22vh, 230px);
+    padding-bottom: clamp(140px, 22vh, 230px);
+  }
   .xp::before {
     background:
       radial-gradient(50% 45% at 100% 0%, rgba(31,107,255,.14), transparent 70%),
       radial-gradient(50% 50% at 0% 100%, rgba(109,40,217,.16), transparent 70%);
   }
   .xp-wrap { max-width: 1200px; margin: 0 auto; }
-  .xp-list { list-style: none; margin-top: clamp(16px, 3vh, 32px); }
+  .xp-list { list-style: none; margin-top: clamp(28px, 5vh, 52px); }
   .xp-row { display: grid; grid-template-columns: minmax(200px, 320px) 1fr; }
   .xp-meta { padding: 6px 32px 0 0; text-align: right; }
   .xp-date {
@@ -273,12 +278,10 @@
   a.xp-org, .xp-body a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.45); transition: text-decoration-color .25s ease, color .25s ease; }
   .xp-body a { color: #fff; }
   a.xp-org:hover, .xp-body a:hover { text-decoration-color: var(--blue-hot); color: #cfe0ff; }
-  .xp-org-line { display: inline-flex; align-items: center; gap: 10px; }
-  .xp-logo { width: 34px; height: 34px; flex: none; border-radius: 8px; box-shadow: 0 0 18px rgba(255,45,85,.25); }
   .xp-loc { display: block; margin-top: 6px; font-size: .9rem; color: rgba(255,255,255,.5); }
   .xp-body {
     position: relative;
-    padding: 0 0 clamp(44px, 7vh, 64px) 32px;
+    padding: 0 0 clamp(60px, 10vh, 96px) 32px;
     border-left: 1px solid rgba(255,255,255,.14);
   }
   .xp-row:last-child .xp-body { padding-bottom: 8px; }
@@ -1481,17 +1484,7 @@
         <li class="xp-row">
           <div class="xp-meta">
             <span class="xp-date">Aug 2026 - Present</span>
-            <span class="xp-org-line">
-              <svg class="xp-logo" viewBox="0 0 48 48" role="img" aria-label="SOFTEC logo">
-                <defs><linearGradient id="softec-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d55"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
-                <rect width="48" height="48" rx="10" fill="#050505"/>
-                <circle cx="24" cy="24" r="17" fill="none" stroke="#e11d48" stroke-width="1.6"/>
-                <path d="M29 9 15.5 25.5h8.5L19 39l13.5-16.5H24L29 9z" fill="url(#softec-g)"/>
-                <rect x="13" y="21" width="22" height="6" rx="1.2" fill="#111" stroke="#e11d48" stroke-width=".6"/>
-                <text x="24" y="25.6" text-anchor="middle" font-family="Inter, sans-serif" font-size="4.4" font-weight="800" fill="#fff" letter-spacing=".2">SOFTEC</text>
-              </svg>
-              <span class="xp-org">SOFTEC</span>
-            </span>
+            <span class="xp-org">SOFTEC</span>
             <span class="xp-loc">Lahore, Punjab, Pakistan</span>
           </div>
           <div class="xp-body">
