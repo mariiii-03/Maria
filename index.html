@@ -1318,8 +1318,6 @@
         <div class="pb-holo" aria-hidden="true">
           <div class="pb-float">
             <div class="pb-glass">
-              <div class="pb-layer on"></div>
-              <div class="pb-layer"></div>
               <span class="pb-cap" id="pb-cap"></span>
             </div>
             <div class="pb-beam"></div>
@@ -1654,21 +1652,22 @@
       const L = document.getElementById('pb-l'), R = document.getElementById('pb-r');
       const leaf = document.getElementById('pb-leaf'), cast = document.getElementById('pb-cast');
       const cover = document.getElementById('pb-open'), cnt = document.getElementById('pb-cnt'), cap = document.getElementById('pb-cap');
-      const layers = stage.querySelectorAll('.pb-layer');
       const prev = stage.querySelector('[data-dir="-1"]'), next = stage.querySelector('[data-dir="1"]');
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let cur = 0, li = 0, busy = false, open = false, inView = false;
+      let cur = 0, busy = false, open = false, inView = false;
       const shot = i => P[i].more
         ? `<div class="pb-gh">${ghSvg}<b>@mariiii-03</b><span>github.com/mariiii-03</span></div>`
-        : `<img src="${P[i].img}" alt="" decoding="async">`;
-      const setHolo = (i, first) => {
+        : `<img src="${P[i].img}" alt="" loading="lazy" decoding="async">`;
+      const layers = P.map((p, i) => {
+        const d = document.createElement('div');
+        d.className = 'pb-layer' + (i ? '' : ' on');
+        d.innerHTML = shot(i);
+        cap.before(d);
+        return d;
+      });
+      const setHolo = i => {
         cap.textContent = `${pad(i + 1)} · ${P[i].more ? 'GitHub' : P[i].t}`;
-        if (first) { layers[0].innerHTML = shot(i); return; }
-        const nx = layers[li ^ 1];
-        nx.innerHTML = shot(i);
-        layers[li].classList.remove('on');
-        nx.classList.add('on');
-        li ^= 1;
+        layers.forEach((l, k) => l.classList.toggle('on', k === i));
       };
       const setCount = i => { cnt.textContent = pad(i + 1); prev.disabled = i === 0; next.disabled = i === N - 1; };
       const buildLeaf = (fwd, fHTML, fSide, bHTML, bSide) => {
@@ -1682,7 +1681,7 @@
         leaf.innerHTML = html.replace(/<a /g, '<a tabindex="-1" ');
       };
       L.innerHTML = paper('l', 0); R.innerHTML = paper('r', 0);
-      setHolo(0, true); setCount(0);
+      setHolo(0); setCount(0);
       const go = dir => {
         const n = cur + dir;
         if (!open || busy || n < 0 || n >= N) return;
@@ -1709,7 +1708,6 @@
         const kb = document.activeElement === cover;
         stage.classList.add('open');
         cover.tabIndex = -1; cover.setAttribute('aria-hidden', 'true');
-        P.forEach(p => { if (p.img) new Image().src = p.img; });
         if (kb) setTimeout(() => next.focus({ preventScroll: true }), reduce ? 0 : 1300);
       };
       cover.addEventListener('click', openBook);
