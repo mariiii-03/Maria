@@ -1184,6 +1184,55 @@
       </div>
     </div>
   </section>
+
+  <section id="guestbook" class="about gb" aria-labelledby="gb-title">
+    <div class="gb-wrap">
+      <div class="gb-head">
+        <h2 id="gb-title">Guestbook.</h2>
+        <p class="gb-sub">Doodle something, sign it, and pin it to the board. The last 10 notes stay up.</p>
+      </div>
+      <div class="board">
+        <div class="board-in" id="gb-board">
+          <ul class="pins" id="gb-pins" aria-label="Pinned notes"></ul>
+          <p class="gb-count" aria-live="polite">PINS <b id="gb-n">0</b> / 10</p>
+          <div class="gb-add"><button class="btn btn-glass" id="gb-add" type="button" aria-haspopup="dialog">+ Add note</button></div>
+
+          <div class="cp-overlay" id="gb-cp" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+            <div class="cp" tabindex="-1">
+              <div class="cp-head">
+                <h3 id="cp-title">Leave a mark</h3>
+                <button class="tb" type="button" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              </div>
+              <div class="cp-stage">
+                <div class="cp-pad">
+                  <canvas id="gb-canvas" width="800" height="600" aria-label="Drawing canvas"></canvas>
+                  <span class="cp-ph" aria-hidden="true">doodle anything here...</span>
+                </div>
+                <div class="cp-tools" role="toolbar" aria-label="Drawing tools">
+                  <button class="tb" type="button" data-act="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+                  <button class="tb" type="button" data-act="clear" aria-label="Clear" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></svg></button>
+                  <span class="sep" aria-hidden="true"></span>
+                  <button class="tb" type="button" data-tool="pen" aria-label="Pen" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                  <button class="tb" type="button" data-tool="marker" aria-label="Marker" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02Z"/></svg></button>
+                  <button class="tb" type="button" data-tool="hl" aria-label="Highlighter" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+                  <span class="sep" aria-hidden="true"></span>
+                  <button class="sw" type="button" data-c="#ffffff" style="--c:#ffffff" aria-label="White" aria-pressed="false"></button>
+                  <button class="sw" type="button" data-c="#3d8bff" style="--c:#3d8bff" aria-label="Electric blue" aria-pressed="true"></button>
+                  <button class="sw" type="button" data-c="#8b5cf6" style="--c:#8b5cf6" aria-label="Purple" aria-pressed="false"></button>
+                  <button class="sw" type="button" data-c="#22d3ee" style="--c:#22d3ee" aria-label="Cyan" aria-pressed="false"></button>
+                  <button class="sw" type="button" data-c="#fda4af" style="--c:#fda4af" aria-label="Soft rose" aria-pressed="false"></button>
+                </div>
+              </div>
+              <form class="cp-row" id="gb-form" autocomplete="off">
+                <input id="gb-name" type="text" maxlength="40" placeholder="who stopped by?" aria-label="Your name or a short note">
+                <button class="btn btn-blue cp-snap" id="gb-snap" type="submit" disabled>Snap &amp; Pin</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
   </main>
 
   <script>
