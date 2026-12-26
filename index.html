@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500;600;800&family=Caveat:wght@600&family=Archivo:wdth,wght@125,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Orbitron:wght@900&family=Inter:wght@400;500;600;800&family=Caveat:wght@600&family=Archivo:wdth,wght@125,800&display=swap" rel="stylesheet">
 <style>
   *,
   *::before,
@@ -61,9 +61,9 @@
   .arc {
     position: absolute;
     left: 50%;
-    top: -68%;
-    width: min(86%, 150vh);
-    height: 126%;
+    top: -70%;
+    width: min(96%, 168vh);
+    height: 130%;
     z-index: -2;
     transform: translateX(-50%);
     transform-origin: 50% 100%;
@@ -86,22 +86,22 @@
   }
 
   /* thick arms (--w) taper into a tight trough (--b) */
-  .r1 { --w: 40vmin;  --b: 15vmin;  --c: var(--violet-deep); --blur: 90px; --o: .9; }
-  .r2 { --w: 27vmin;  --b: 8.5vmin; --c: var(--violet);      --blur: 50px; --o: .9; }
-  .r3 { --w: 16vmin;  --b: 4.6vmin; --c: #3d2bff;            --blur: 26px; }
-  .r4 { --w: 8.5vmin; --b: 2.2vmin; --c: var(--blue);        --blur: 12px; }
-  .r5 { --w: 4vmin;   --b: .9vmin;  --c: var(--blue-hot);    --blur: 5px; }
+  .r1 { --w: 62vmin; --b: 20vmin;  --c: var(--violet-deep); --blur: 110px; --o: .95; }
+  .r2 { --w: 46vmin; --b: 12vmin;  --c: var(--violet);      --blur: 70px; }
+  .r3 { --w: 32vmin; --b: 7vmin;   --c: #3d2bff;            --blur: 42px; }
+  .r4 { --w: 21vmin; --b: 3.6vmin; --c: var(--blue);        --blur: 24px; }
+  .r5 { --w: 12vmin; --b: 1.8vmin; --c: var(--blue-hot);    --blur: 14px; }
   .r6 {
-    --w: 2vmin; --b: .3vmin; --c: #eef3ff; --blur: 3px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
-            mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
+    --w: 6.5vmin; --b: .5vmin; --c: #f2f6ff; --blur: 9px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 92%);
+            mask-image: linear-gradient(to bottom, #000 56%, transparent 92%);
   }
 
   .spill {
     position: absolute;
     left: 50%;
-    top: 46%;
-    width: min(76vw, 130vh);
+    top: 50%;
+    width: min(80vw, 140vh);
     height: 44vh;
     z-index: -2;
     transform: translateX(-50%);
@@ -126,17 +126,17 @@
     position: fixed;
     top: clamp(12px, 2.2vh, 22px);
     left: 50%;
-    width: min(1240px, calc(100% - 24px));
-    height: 54px;
+    width: min(720px, calc(100% - 24px));
+    height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.12);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 40px rgba(0,0,0,.35);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-            backdrop-filter: blur(18px) saturate(140%);
+    background: rgba(8,8,12,.62);
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 6px 24px rgba(0,0,0,.4);
+    -webkit-backdrop-filter: blur(16px) saturate(110%);
+            backdrop-filter: blur(16px) saturate(110%);
     transform: translateX(-50%);
     z-index: 50;
     transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
@@ -146,10 +146,10 @@
   .bar ul {
     display: flex;
     align-items: center;
-    gap: clamp(2px, 1vw, 10px);
+    gap: clamp(0px, .6vw, 6px);
     list-style: none;
     max-width: 100%;
-    padding: 0 8px;
+    padding: 0 4px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -157,9 +157,9 @@
 
   .bar a {
     display: block;
-    padding: 8px clamp(9px, 1.6vw, 18px);
+    padding: 5px clamp(8px, 1.4vw, 14px);
     border-radius: 999px;
-    font-size: clamp(12px, 3.2vw, 14px);
+    font-size: clamp(11.5px, 3vw, 13px);
     font-weight: 500;
     color: rgba(255,255,255,.78);
     text-decoration: none;
@@ -181,24 +181,23 @@
   .title {
     position: absolute;
     left: 50%;
-    top: 45%;
+    top: 37%;
     width: 100%;
     transform: translate(-50%, -50%);
     text-align: center;
-    font-family: "Michroma", "Eurostile", "Microgramma", sans-serif;
-    font-weight: 400;
-    font-size: clamp(2rem, min(6vw, 9.5vh), 5.5rem);
+    font-family: "Orbitron", "Michroma", "Eurostile", sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.2rem, min(7.4vw, 12vh), 6.8rem);
     line-height: 1;
-    letter-spacing: .2em;
+    letter-spacing: .12em;
     text-transform: uppercase;
     color: #fff;
-    -webkit-text-stroke: .04em #fff;
     white-space: nowrap;
     z-index: 2;
     animation: titleIn 1.1s var(--ease) .15s both;
   }
 
-  .title span { display: inline-block; padding-left: .2em; transform: scale(1.18, .7); filter: drop-shadow(0 0 22px rgba(31,107,255,.4)); }
+  .title span { display: inline-block; padding-left: .12em; transform: scale(1.16, .8); text-shadow: 0 1px 0 rgba(0,0,0,.35), 0 0 2px rgba(0,0,0,.4), 0 0 28px rgba(10,6,60,.55); }
 
   /* ---------- Bottom ---------- */
   .bottom {
@@ -1351,17 +1350,17 @@
 
   /* ---------- Responsive ---------- */
   @media (max-width: 640px) {
-    .arc { width: 128%; top: -58%; height: 110%; }
-    .title { top: 41%; letter-spacing: .16em; font-size: clamp(1.7rem, 9vw, 3rem); }
-    .title span { padding-left: .16em; }
-    .bar { height: 48px; }
+    .arc { width: 150%; top: -60%; height: 112%; }
+    .title { top: 36%; letter-spacing: .1em; font-size: clamp(1.8rem, 10vw, 3.2rem); }
+    .title span { padding-left: .1em; }
+    .bar { height: 36px; }
     .bar ul { gap: 0; padding: 0 4px; }
-    .bar a { padding: 7px 8px; font-size: 11.5px; }
+    .bar a { padding: 5px 7px; font-size: 11.5px; }
     .btn { height: 44px; padding: 0 20px; }
   }
 
   @media (max-height: 620px) and (orientation: landscape) {
-    .title { font-size: clamp(1.8rem, 10vh, 5rem); }
+    .title { font-size: clamp(1.8rem, 11vh, 5rem); }
   }
 </style>
 </head>
