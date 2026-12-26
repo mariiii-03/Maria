@@ -346,7 +346,7 @@
     box-shadow: -1px 1px 0 #1c1c2b, -2px 2px 0 #0c0c15, -3px 3px 0 #1c1c2b, -4px 4px 0 #0c0c15, -5px 5px 0 #1a1a28, -6px 6px 0 #0b0b13, -7px 7px 0 #191926, -8px 8px 0 #0b0b12, -9px 9px 0 #171724, -11px 11px 0 #0b0b12;
   }
   .pb-stage.open .pb-pg.l { opacity: 1; }
-  .pb-stage.open .pb-pg { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .pb-stage.open .pb-pg { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .pb-stage.at-start .pb-pg.l, .pb-stage.at-end .pb-pg.r { cursor: default; }
   @media (hover: hover) {
     .pb-stage.open:not(.at-start) .pb-pg.l:hover .pb-paper, .pb-stage.open:not(.at-end) .pb-pg.r:hover .pb-paper { background-color: #141425; }
@@ -841,12 +841,23 @@
       flex-wrap: wrap;
       justify-content: center;
       width: 100%;
-      margin-top: 10px;
+      margin-top: 8px;
       border-radius: 16px;
       transform: none;
     }
-    .cp-tools-top { margin: 0 0 10px; }
+    .cp-tools-top { margin: 0 0 8px; gap: 2px; }
     .cp-row .cp-snap { padding: 0 16px; }
+  }
+  @media (max-width: 640px) {
+    #guestbook:has(.cp-overlay.is-open) { z-index: 1000; }
+    .cp-overlay { position: fixed; inset: 0; height: 100vh; height: 100dvh; padding: 10px; }
+    .cp { width: min(100%, 460px); max-height: none; overflow: visible; padding: 12px; }
+    .cp-head { margin: -2px 0 6px 4px; }
+    .cp-pad { width: min(100%, calc((100vh - 250px) * 4 / 3)); margin: 0 auto; }
+    @supports (height: 100dvh) { .cp-pad { width: min(100%, calc((100dvh - 250px) * 4 / 3)); } }
+    .cp .tb { width: 30px; height: 30px; }
+    .cp-row { margin-top: 10px; }
+    .cp-row input, .cp-snap { height: 44px; }
   }
 
   /* ---------- Contact ---------- */
@@ -1068,6 +1079,14 @@
   }
 </style>
 <link rel="stylesheet" href="hero.css">
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (window.location.hash) history.replaceState(null, '', window.location.pathname);
+    window.scrollTo(0, 0);
+    addEventListener('DOMContentLoaded', () => window.scrollTo(0, 0));
+    addEventListener('load', () => window.scrollTo(0, 0));
+    addEventListener('pageshow', e => { if (e.persisted) window.scrollTo(0, 0); });
+  </script>
 </head>
 <body>
   <div id="preloader" aria-hidden="true"><div class="pl-title"><span>Maria</span></div></div>
@@ -1713,12 +1732,9 @@
       cover.addEventListener('click', openBook);
       prev.addEventListener('click', () => go(-1));
       next.addEventListener('click', () => go(1));
-      const NOFLIP = 'a, button, [data-project-link]';
       ['pointerdown', 'mousedown', 'click'].forEach(t => stage.addEventListener(t, e => {
         if (e.target.closest('[data-project-link]')) e.stopPropagation();
       }, true));
-      R.addEventListener('click', e => { if (!e.target.closest(NOFLIP)) go(1); });
-      L.addEventListener('click', e => { if (!e.target.closest(NOFLIP)) go(-1); });
       document.addEventListener('keydown', e => {
         if (!inView || e.altKey || e.ctrlKey || e.metaKey || e.target.isContentEditable || /input|textarea|select/i.test(e.target.tagName)) return;
         if (e.key === 'ArrowRight') { e.preventDefault(); open ? go(1) : openBook(); }
