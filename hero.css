@@ -48,6 +48,18 @@
   pointer-events: none;
 }
 
+/* ---------- Arc glow (canvas) + grid/glints (SVG), from arc.html ---------- */
+#hero .arc-glow,
+#hero .arc-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#hero .arc-glow  { z-index: 0; }
+#hero .arc-lines { z-index: 1; }
+
 /* ---------- Wordmark ---------- */
 #hero .title {
   position: absolute;
