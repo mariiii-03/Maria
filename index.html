@@ -137,16 +137,6 @@
     overflow: hidden;
     isolation: isolate;
   }
-  .about::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(55% 45% at 0% 0%, rgba(31,107,255,.16), transparent 70%),
-      radial-gradient(50% 50% at 100% 100%, rgba(109,40,217,.18), transparent 70%);
-    pointer-events: none;
-  }
   .about::after {
     content: "";
     position: absolute;
@@ -256,11 +246,6 @@
     padding-top: clamp(140px, 22vh, 230px);
     padding-bottom: clamp(140px, 22vh, 230px);
   }
-  .xp::before {
-    background:
-      radial-gradient(50% 45% at 100% 0%, rgba(31,107,255,.14), transparent 70%),
-      radial-gradient(50% 50% at 0% 100%, rgba(109,40,217,.16), transparent 70%);
-  }
   .xp-wrap { max-width: 1200px; margin: 0 auto; }
   .xp-list { list-style: none; margin-top: clamp(28px, 5vh, 52px); }
   .xp-row { display: grid; grid-template-columns: minmax(200px, 320px) 1fr; }
@@ -315,11 +300,6 @@
 
 
   /* ---------- Projects ---------- */
-  .prj::before {
-    background:
-      radial-gradient(45% 40% at 50% 38%, rgba(31,107,255,.16), transparent 70%),
-      radial-gradient(70% 55% at 50% 100%, rgba(109,40,217,.2), transparent 70%);
-  }
   .prj-wrap { max-width: 1200px; margin: 0 auto; }
   .prj-stage { display: flex; flex-direction: column; align-items: center; margin-top: clamp(8px, 2vh, 20px); }
 
@@ -563,11 +543,6 @@
 
   /* ---------- Guestbook ---------- */
   #guestbook { position: relative; overflow: hidden; }
-  .gb::before {
-    background:
-      radial-gradient(42% 38% at 50% 60%, rgba(31,107,255,.22), transparent 72%),
-      radial-gradient(85% 80% at 50% 60%, transparent 38%, rgba(109,40,217,.2) 70%, transparent 100%);
-  }
   .gb-wrap { max-width: 1200px; margin: 0 auto; }
   .gb-head {
     display: flex;
@@ -589,12 +564,15 @@
   .board {
     --pad: clamp(16px, 2.4vw, 28px);
     --pin-w: clamp(108px, 12.5vw, 164px);
+    --bh: clamp(440px, calc(100vh - 330px), 680px);
     position: relative;
-    height: clamp(560px, 78vh, 780px);
+    height: var(--bh);
     padding: 1.5px;
     border-radius: 24px;
     background: linear-gradient(135deg, #3d8bff, #6d28d9 52%, #3d8bff);
-    box-shadow: 0 0 36px rgba(61,139,255,.22), 0 0 110px rgba(109,40,217,.22);
+  }
+  @supports (height: 100svh) {
+    .board { --bh: clamp(440px, calc(100svh - 330px), 680px); }
   }
   .board-in {
     position: relative;
@@ -716,7 +694,7 @@
     z-index: 40;
     display: grid;
     place-items: center;
-    padding: var(--pad);
+    padding: 12px var(--pad);
     background: radial-gradient(70% 60% at 50% 55%, rgba(31,107,255,.1), transparent 70%), rgba(2,2,8,.62);
     -webkit-backdrop-filter: blur(5px);
             backdrop-filter: blur(5px);
@@ -726,7 +704,7 @@
   }
   .cp-overlay.is-open { opacity: 1; visibility: visible; transition: opacity .3s ease; }
   .cp {
-    width: min(540px, 100%);
+    width: min(100%, clamp(390px, calc((var(--bh) - 160px) * 4 / 3 + 30px), 540px));
     max-height: 100%;
     overflow: auto;
     overscroll-behavior: contain;
@@ -787,6 +765,7 @@
     position: absolute;
     left: 50%;
     bottom: 12px;
+    z-index: 2;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -800,6 +779,7 @@
     transform: translateX(-50%);
     white-space: nowrap;
   }
+  .cp-tools-top { top: 12px; bottom: auto; gap: 3px; }
   .tb {
     display: grid;
     place-items: center;
@@ -844,6 +824,31 @@
     transition: transform .2s ease, box-shadow .2s ease;
   }
   .sw:hover::before { transform: scale(1.12); }
+  .sw-wheel { position: relative; }
+  .sw-wheel::before {
+    background:
+      radial-gradient(circle, var(--c) 0 28%, transparent 31%),
+      radial-gradient(circle, #fff 0 18%, rgba(255,255,255,0) 72%),
+      conic-gradient(#ff0040, #ff8a00, #ffe600, #3dff6e, #00e5ff, #2f6bff, #8b2cff, #ff00c8, #ff0040);
+    box-shadow: 0 0 8px rgba(139,92,246,.7);
+  }
+  .sw-wheel input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .sw-wheel.is-on::before {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 2px #0e0e1a, 0 0 0 3.5px var(--c), 0 0 12px var(--c);
+  }
+  .sw-wheel:focus-within { outline: 2px solid var(--blue-hot); outline-offset: 1px; }
+  .sw-wheel:focus-within:not(:has(:focus-visible)) { outline: none; }
+  .cp-pad[data-tool="eraser"] canvas { cursor: cell; }
   .sw[aria-pressed="true"]::before {
     transform: scale(1.12);
     box-shadow: 0 0 0 2px #0e0e1a, 0 0 0 3.5px var(--c), 0 0 12px var(--c);
@@ -877,15 +882,11 @@
       border-radius: 16px;
       transform: none;
     }
+    .cp-tools-top { margin: 0 0 10px; }
     .cp-row .cp-snap { padding: 0 16px; }
   }
 
   /* ---------- Contact ---------- */
-  .ct::before {
-    background:
-      radial-gradient(40% 36% at 50% 50%, rgba(31,107,255,.15), transparent 72%),
-      radial-gradient(90% 85% at 50% 50%, transparent 42%, rgba(109,40,217,.17) 74%, transparent 100%);
-  }
   .ct-wrap { max-width: 1200px; margin: 0 auto; }
   .ct-eyebrow {
     margin-bottom: clamp(14px, 2.2vh, 22px);
@@ -1550,23 +1551,32 @@
                 <button class="tb" type="button" data-act="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
               </div>
               <div class="cp-stage">
+                <div class="cp-tools cp-tools-top" role="toolbar" aria-label="Drawing tools">
+                  <button class="tb" type="button" data-tool="pen" aria-label="Pen" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+                  <button class="tb" type="button" data-tool="marker" aria-label="Marker" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02Z"/></svg></button>
+                  <button class="tb" type="button" data-tool="hl" aria-label="Highlighter" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
+                  <button class="tb" type="button" data-tool="eraser" aria-label="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
+                  <span class="sep" aria-hidden="true"></span>
+                  <button class="tb" type="button" data-tool="line" aria-label="Line" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5"/></svg></button>
+                  <button class="tb" type="button" data-tool="square" aria-label="Square" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5"/></svg></button>
+                  <button class="tb" type="button" data-tool="circle" aria-label="Circle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg></button>
+                  <button class="tb" type="button" data-tool="star" aria-label="Star" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></button>
+                  <button class="tb" type="button" data-tool="heart" aria-label="Heart" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                </div>
                 <div class="cp-pad">
                   <canvas id="gb-canvas" width="800" height="600" aria-label="Drawing canvas"></canvas>
                   <span class="cp-ph" aria-hidden="true">doodle anything here...</span>
                 </div>
-                <div class="cp-tools" role="toolbar" aria-label="Drawing tools">
+                <div class="cp-tools" role="toolbar" aria-label="Colors and history">
                   <button class="tb" type="button" data-act="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
                   <button class="tb" type="button" data-act="clear" aria-label="Clear" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></svg></button>
-                  <span class="sep" aria-hidden="true"></span>
-                  <button class="tb" type="button" data-tool="pen" aria-label="Pen" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-                  <button class="tb" type="button" data-tool="marker" aria-label="Marker" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02Z"/></svg></button>
-                  <button class="tb" type="button" data-tool="hl" aria-label="Highlighter" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
                   <span class="sep" aria-hidden="true"></span>
                   <button class="sw" type="button" data-c="#ffffff" style="--c:#ffffff" aria-label="White" aria-pressed="false"></button>
                   <button class="sw" type="button" data-c="#3d8bff" style="--c:#3d8bff" aria-label="Electric blue" aria-pressed="true"></button>
                   <button class="sw" type="button" data-c="#8b5cf6" style="--c:#8b5cf6" aria-label="Purple" aria-pressed="false"></button>
                   <button class="sw" type="button" data-c="#22d3ee" style="--c:#22d3ee" aria-label="Cyan" aria-pressed="false"></button>
                   <button class="sw" type="button" data-c="#fda4af" style="--c:#fda4af" aria-label="Soft rose" aria-pressed="false"></button>
+                  <label class="sw sw-wheel" style="--c:#ff8a00" title="Custom color"><input id="gb-wheel" type="color" value="#ff8a00" aria-label="Custom color"></label>
                 </div>
               </div>
               <form class="cp-row" id="gb-form" autocomplete="off">
@@ -1984,6 +1994,8 @@
       const snapBtn = document.getElementById('gb-snap');
       const undoBtn = ov.querySelector('[data-act="undo"]');
       const clearBtn = ov.querySelector('[data-act="clear"]');
+      const wheel = document.getElementById('gb-wheel');
+      const wheelSw = wheel.parentElement;
       const CW = cv.width, CH = cv.height;
       const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
       const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -1992,12 +2004,53 @@
       const TOOLS = {
         pen:    { w: 5,  a: 1,   cap: 'round', glow: 6 },
         marker: { w: 15, a: .92, cap: 'round', glow: 10 },
-        hl:     { w: 34, a: .32, cap: 'butt',  glow: 0 }
+        hl:     { w: 34, a: .32, cap: 'butt',  glow: 0 },
+        eraser: { w: 30, a: 1,   cap: 'round', glow: 0, erase: true }
+      };
+      const SHAPES = new Set(['line', 'square', 'circle', 'star', 'heart']);
+      const STAMP = 140;
+      const drawShape = (c, s) => {
+        const [x0, y0, x1, y1] = s.pts;
+        c.save();
+        c.strokeStyle = s.color;
+        c.lineWidth = 6;
+        c.lineCap = c.lineJoin = 'round';
+        c.shadowColor = s.color;
+        c.shadowBlur = 6;
+        c.beginPath();
+        if (s.tool === 'line') {
+          c.moveTo(x0, y0);
+          c.lineTo(x1, y1);
+        } else {
+          const d = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+          const x = x1 < x0 ? x0 - d : x0, y = y1 < y0 ? y0 - d : y0;
+          const cx = x + d / 2, cy = y + d / 2, r = d / 2;
+          if (s.tool === 'square') c.rect(x, y, d, d);
+          else if (s.tool === 'circle') c.arc(cx, cy, r, 0, TAU);
+          else if (s.tool === 'star') {
+            for (let i = 0; i < 10; i++) {
+              const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r;
+              c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + .1 * r + Math.sin(a) * rr);
+            }
+            c.closePath();
+          } else {
+            c.moveTo(cx, y + d * .3);
+            c.bezierCurveTo(cx, y + d * .02, x, y + d * .02, x, y + d * .32);
+            c.bezierCurveTo(x, y + d * .6, cx, y + d * .78, cx, y + d);
+            c.bezierCurveTo(cx, y + d * .78, x + d, y + d * .6, x + d, y + d * .32);
+            c.bezierCurveTo(x + d, y + d * .02, cx, y + d * .02, cx, y + d * .3);
+            c.closePath();
+          }
+        }
+        c.stroke();
+        c.restore();
       };
       const drawStroke = (c, s) => {
+        if (SHAPES.has(s.tool)) { drawShape(c, s); return; }
         const t = TOOLS[s.tool] || TOOLS.pen, p = s.pts, n = p.length;
         if (n < 2) return;
         c.save();
+        if (t.erase) c.globalCompositeOperation = 'destination-out';
         c.globalAlpha = t.a;
         c.strokeStyle = c.fillStyle = s.color;
         c.lineWidth = t.w;
@@ -2168,89 +2221,6 @@
       };
       new ResizeObserver(layout).observe(board);
 
-      /* ---- sample cards ---- */
-      const S = (tool, color, pts) => ({ tool, color, pts });
-      const arc = (cx, cy, rx, ry, a0, a1, n = 40) => {
-        const p = [];
-        for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; p.push(cx + Math.cos(t) * rx, cy + Math.sin(t) * ry); }
-        return p;
-      };
-      const poly = pts => {
-        const p = [];
-        for (let i = 0; i < pts.length - 2; i += 2) {
-          const n = Math.max(1, Math.ceil(Math.hypot(pts[i + 2] - pts[i], pts[i + 3] - pts[i + 1]) / 10));
-          for (let k = 0; k < n; k++) p.push(pts[i] + (pts[i + 2] - pts[i]) * k / n, pts[i + 1] + (pts[i + 3] - pts[i + 1]) * k / n);
-        }
-        p.push(pts[pts.length - 2], pts[pts.length - 1]);
-        return p;
-      };
-      const wave = (x0, x1, y, amp, f) => {
-        const p = [];
-        for (let x = x0; x <= x1; x += 8) p.push(x, y + Math.sin((x - x0) / (x1 - x0) * TAU * f) * amp);
-        return p;
-      };
-      const starPts = () => {
-        const p = [];
-        for (let i = 0; i <= 10; i++) { const t = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 85 : 200; p.push(400 + Math.cos(t) * rr, 300 + Math.sin(t) * rr); }
-        return poly(p);
-      };
-      const heartPts = () => {
-        const p = [];
-        for (let i = 0; i <= 90; i++) {
-          const t = i / 90 * TAU;
-          p.push(400 + 16 * Math.sin(t) ** 3 * 12, 285 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 12);
-        }
-        return p;
-      };
-      const rays = () => Array.from({ length: 8 }, (_, i) => {
-        const t = i * TAU / 8 + .2;
-        return S('pen', '#22d3ee', [560 + Math.cos(t) * 95, 185 + Math.sin(t) * 95, 560 + Math.cos(t) * 130, 185 + Math.sin(t) * 130]);
-      });
-      const SEEDS = [
-        { n: 'welcome in! - maria', fx: .05, fy: .38, r: -5.5, ago: 6, s: () => [
-          S('marker', '#22d3ee', arc(400, 290, 175, 165, -1.4, TAU - 1.25, 64)),
-          S('marker', '#ffffff', [345, 232, 346, 262]),
-          S('marker', '#ffffff', [455, 232, 456, 262]),
-          S('marker', '#ffffff', arc(400, 300, 95, 80, .2 * Math.PI, .8 * Math.PI, 24)),
-          S('hl', '#fda4af', [288, 318, 332, 318]),
-          S('hl', '#fda4af', [468, 318, 512, 318])
-        ] },
-        { n: 'hi from lahore', fx: .36, fy: .05, r: 3.5, ago: 4, s: () => [
-          S('hl', '#3d8bff', wave(170, 630, 480, 18, 1.2)),
-          S('marker', '#8b5cf6', starPts()),
-          S('pen', '#ffffff', [150, 120, 150, 170]),
-          S('pen', '#ffffff', [125, 145, 175, 145]),
-          S('pen', '#ffffff', [650, 430, 650, 470]),
-          S('pen', '#ffffff', [630, 450, 670, 450]),
-          S('pen', '#22d3ee', arc(660, 140, 14, 14, 0, TAU, 20))
-        ] },
-        { n: 'cute site!!', fx: .64, fy: .6, r: -2.5, ago: 2, s: () => [
-          S('hl', '#fda4af', poly([310, 220, 490, 220, 330, 290, 470, 290, 370, 360, 430, 360])),
-          S('marker', '#fda4af', heartPts()),
-          S('pen', '#3d8bff', [150, 150, 190, 190]),
-          S('pen', '#3d8bff', [650, 150, 610, 190]),
-          S('pen', '#8b5cf6', [160, 470, 200, 440]),
-          S('pen', '#8b5cf6', [640, 470, 600, 440])
-        ] },
-        { n: 'was here :)', fx: .94, fy: .16, r: 6, ago: 1, s: () => [
-          S('marker', '#22d3ee', arc(560, 185, 70, 70, 0, TAU + .2, 40)),
-          ...rays(),
-          S('marker', '#3d8bff', wave(120, 680, 390, 26, 2.5)),
-          S('marker', '#8b5cf6', wave(120, 680, 460, 22, 2.5)),
-          S('pen', '#ffffff', wave(160, 640, 525, 12, 3))
-        ] }
-      ];
-      const seed = () => {
-        const c = mk(CW, CH), g = c.getContext('2d');
-        return SEEDS.map((s, i) => {
-          g.clearRect(0, 0, CW, CH);
-          s.s().forEach(st => drawStroke(g, st));
-          const dt = new Date();
-          dt.setDate(dt.getDate() - s.ago);
-          return { id: 'seed' + i, src: polaroid(c, s.n, fmtDate(dt)), n: s.n, fx: s.fx, fy: s.fy, r: s.r };
-        });
-      };
-
       /* ---- composer ---- */
       const base = mk(CW, CH), bctx = base.getContext('2d');
       let strokes = [], cur = null, tool = 'pen', color = '#3d8bff', raf = 0, pid = null, rect = null, busy = false;
@@ -2281,6 +2251,16 @@
       ];
       const endStroke = () => {
         if (!cur) return;
+        if (SHAPES.has(cur.tool)) {
+          const p = cur.pts;
+          if (Math.hypot(p[2] - p[0], p[3] - p[1]) < 8) {
+            const h = STAMP / 2;
+            cur.pts = cur.tool === 'line'
+              ? [p[0] - h, p[1], p[0] + h, p[1]]
+              : [clamp(p[0] - h, 0, CW - STAMP), clamp(p[1] - h, 0, CH - STAMP), 0, 0];
+            if (cur.tool !== 'line') { cur.pts[2] = cur.pts[0] + STAMP; cur.pts[3] = cur.pts[1] + STAMP; }
+          }
+        }
         strokes.push(cur);
         drawStroke(bctx, cur);
         cur = null;
@@ -2295,12 +2275,20 @@
         pid = e.pointerId;
         cv.setPointerCapture(pid);
         rect = cv.getBoundingClientRect();
-        cur = { tool, color, pts: pt(e) };
+        const p0 = pt(e);
+        cur = { tool, color, pts: SHAPES.has(tool) ? [...p0, ...p0] : p0 };
         padEl.classList.add('has-ink');
         req();
       });
       cv.addEventListener('pointermove', e => {
         if (e.pointerId !== pid || !cur) return;
+        if (SHAPES.has(cur.tool)) {
+          const [x, y] = pt(e);
+          cur.pts[2] = x;
+          cur.pts[3] = y;
+          req();
+          return;
+        }
         const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
         for (const ev of evs.length ? evs : [e]) {
           const [x, y] = pt(ev), p = cur.pts;
@@ -2331,15 +2319,25 @@
         if (!b) return;
         if (b.dataset.tool) {
           tool = b.dataset.tool;
+          padEl.dataset.tool = tool;
           card.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         } else if (b.dataset.c) {
           color = b.dataset.c;
+          wheelSw.classList.remove('is-on');
           card.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
         } else if (b.dataset.act === 'undo') { strokes.pop(); rebuild(); }
         else if (b.dataset.act === 'clear') { strokes = []; rebuild(); }
         else if (b.dataset.act === 'close') close();
       });
 
+      const pickWheel = () => {
+        color = wheel.value;
+        wheelSw.style.setProperty('--c', color);
+        wheelSw.classList.add('is-on');
+        card.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      };
+      wheel.addEventListener('input', pickWheel);
+      wheel.addEventListener('change', pickWheel);
       let downBg = false;
       ov.addEventListener('pointerdown', e => { downBg = e.target === ov; });
       ov.addEventListener('click', e => { if (downBg && e.target === ov) close(); downBg = false; });
@@ -2375,13 +2373,13 @@
       });
 
       /* ---- init ---- */
-      (async () => {
-        let saved = load();
-        if (!saved || !saved.length) {
-          await fontsReady();
-          data = seed();
-          if (!document.fonts || document.fonts.check('600 32px Caveat')) save();
-        } else data = saved;
+      (() => {
+        const saved = load() || [];
+        data = saved.filter(d => !/^seed\d+$/.test(d.id));
+        if (data.length !== saved.length) {
+          if (data.length) save();
+          else try { localStorage.removeItem(KEY); } catch {}
+        }
         measure();
         data.forEach(d => makePin(d, false));
         count();
